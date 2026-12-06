@@ -337,6 +337,8 @@ const DEFAULT_MODULES = [
   // EN SOLDA: ERP'de otomatik üretilen kalite kontrol kayıtlarını LeanSys görünümünde gösteren salt-okunur pencere
   { id:'kalitekayitlari', ad:'Kalite Kontrol Kayıtları', aciklama:'Giriş / seri başı / proses / son kontrol kayıtları — LeanSys görünümünde salt okuma.',
     ikon:'bi-journal-check', renk:'#3c8dbc', kategori:'Kalite', kaynak:'https://mycosmosshop.github.io/kalite-kontrol/kalite_kayitlari.html', roller:['*'], yeniSekme:false, aktif:true },
+  { id:'kontrolplani', ad:'Kontrol Planı', aciklama:'LeanSys’ten çekilen kontrol planları — LeanSys görünümünde salt okuma.',
+    ikon:'bi-clipboard-check', renk:'#3c8dbc', kategori:'Kalite', kaynak:'https://mycosmosshop.github.io/kalite-kontrol/kontrol_plani.html', roller:['*'], yeniSekme:false, aktif:true },
 
   { id:'bakim', ad:'Bakım Yönetim Sistemi', aciklama:'CMMS — makineler, arızalar, planlı bakım, iş emirleri, OEE, raporlar.',
     ikon:'bi-tools', renk:'#0288d1', kategori:'Bakım', kaynak:'https://mycosmosshop.github.io/bakim-yonetim-sistemi/bakim_yonetim_sistemi.html', roller:['*'], yeniSekme:false, aktif:true },
@@ -466,9 +468,11 @@ function loadModules(){
       }
       return {...m};
     });
-    // Kodda eklenen YENİ varsayılanları (kullanıcı silmediyse) sona ekle
+    // Kodda eklenen YENİ varsayılanları (kullanıcı silmediyse) koddaki bir önceki modülün hemen ARKASINA ekle (yoksa sona)
     const have=new Set(modules.map(m=>m.id));
-    DEFAULT_MODULES.forEach(d=>{ if(!have.has(d.id) && !del.includes(d.id)) modules.push({...d}); });
+    DEFAULT_MODULES.forEach((d,i)=>{ if(have.has(d.id) || del.includes(d.id)) return;
+      const prev=i>0?modules.findIndex(m=>m.id===DEFAULT_MODULES[i-1].id):-1;
+      modules.splice(prev>=0?prev+1:modules.length,0,{...d}); have.add(d.id); });
     saveModules();
   }
 }
